@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e9f6e">
+<title>دخلِ ما — حساب‌کتابِ گروه‌ها</title>
+<!-- کیت توسعه ایتا — طبق مستندات باید در head و قبل از بقیه اسکریپت‌ها لود شود -->
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{
+  --grad-a:#10b07a; --grad-b:#0a6e4c;
+  --bg:#f4f7f6; --card:#ffffff; --card2:#eef3f1; --text:#17242b; --hint:#7b8a94;
+  --accent:#0e9f6e; --accent-2:#0b7d57; --accent-text:#ffffff;
+  --danger:#d9534f; --warn:#c77c11; --amber:#a06a00; --amber-bg:#fff7e6;
+  --line:#e3e9e6; --ok:#0e9f6e; --shadow:0 1px 3px rgba(23,36,43,.08),0 6px 18px rgba(23,36,43,.06);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10181c; --card:#1a2429; --card2:#223036; --text:#eef4f2; --hint:#8fa0a8;
+    --line:#28363c; --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+    --amber-bg:#2a2412;
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  font-family:Vazirmatn,Vazir,Tahoma,"Segoe UI",sans-serif;
+  background:var(--bg); color:var(--text); font-size:15px; line-height:1.7;
+  min-height:100dvh;
+}
+#app{max-width:540px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column}
+#view{flex:1; display:flex; flex-direction:column; padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+
+/* ---------- عمومی ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+}
+.topbar h1{font-size:17px; font-weight:800; margin:0; flex:1; display:flex; align-items:center; gap:8px}
+.topbar .iconbtn{flex:none}
+.iconbtn{
+  width:38px; height:38px; border:none; border-radius:12px; background:var(--card2);
+  color:var(--text); display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:16px; font-family:inherit;
+}
+.iconbtn:active{transform:scale(.94)}
+.logo{
+  width:30px; height:30px; border-radius:10px; flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
+}
+.pad{padding:16px}
+.grow{flex:1}
+.muted{color:var(--hint); font-size:13px}
+.small{font-size:12.5px}
+.row{display:flex; align-items:center; gap:10px}
+.spread{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.card{
+  background:var(--card); border-radius:var(--radius); padding:16px;
+  box-shadow:var(--shadow); border:1px solid var(--line); margin-bottom:12px;
+}
+.chip{
+  display:inline-flex; align-items:center; gap:6px; background:var(--card2);
+  border-radius:999px; padding:4px 12px; font-size:12.5px; color:var(--hint); white-space:nowrap;
+}
+.chip.acc{background:color-mix(in srgb,var(--accent) 12%, transparent); color:var(--accent); font-weight:700}
+.chip.warn{background:var(--amber-bg); color:var(--amber)}
+.badge{display:inline-block; border-radius:8px; padding:2px 8px; font-size:11.5px; font-weight:700}
+.badge.ok{background:color-mix(in srgb,var(--ok) 14%, transparent); color:var(--ok)}
+.badge.no{background:color-mix(in srgb,var(--danger) 13%, transparent); color:var(--danger)}
+.badge.amber{background:var(--amber-bg); color:var(--amber)}
+h2.section{font-size:15px; font-weight:800; margin:20px 2px 10px}
+.empty{ text-align:center; color:var(--hint); padding:28px 16px; font-size:13.5px}
+.num{font-feature-settings:"ss01"; font-weight:800}
+
+/* ---------- اسپلش ---------- */
+.splash{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px}
+.splash .logo{width:72px; height:72px; border-radius:22px; font-size:34px; box-shadow:var(--shadow)}
+.spinner{width:26px; height:26px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- دکمه‌ها ---------- */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  min-height:48px; border:none; border-radius:14px; font-family:inherit; font-size:15px; font-weight:800;
+  cursor:pointer; background:var(--card2); color:var(--text); padding:10px 16px;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--grad-a),var(--grad-b)); color:var(--accent-text);
+  box-shadow:0 6px 16px color-mix(in srgb,var(--grad-b) 40%, transparent);
+}
+.btn.ghost{background:transparent; border:1.5px solid var(--line)}
+.btn.danger{background:color-mix(in srgb,var(--danger) 12%, transparent); color:var(--danger)}
+.btn.sm{min-height:36px; font-size:13px; width:auto; padding:6px 14px; border-radius:10px}
+.btn[disabled]{opacity:.5; pointer-events:none}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px}
+.actions .full{grid-column:1 / -1}
+
+/* ---------- فرم ---------- */
+.field{margin-bottom:14px}
+.field label{display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--hint)}
+.field input,.field select,.field textarea{
+  width:100%; min-height:48px; border:1.5px solid var(--line); border-radius:13px;
+  background:var(--card); color:var(--text); font-family:inherit; font-size:15px; padding:10px 14px; outline:none;
+}
+.field textarea{min-height:80px; resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field .hintline{font-size:12px; color:var(--hint); margin-top:4px}
+.seg{display:flex; background:var(--card2); border-radius:13px; padding:4px; gap:4px}
+.seg button{
+  flex:1; min-height:40px; border:none; border-radius:10px; background:transparent; color:var(--hint);
+  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; padding:8px 4px;
+}
+.seg button.on{background:var(--card); color:var(--text); box-shadow:var(--shadow)}
+
+/* ---------- لیست‌ها ---------- */
+.list{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow)}
+.item{display:flex; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); cursor:pointer}
+.item:last-child{border-bottom:none}
+.item:active{background:var(--card2)}
+.avatar{
+  width:42px; height:42px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:16px; color:#fff; background:var(--accent-2);
+}
+.avatar.a1{background:#0e9f6e}.avatar.a2{background:#4577c9}.avatar.a3{background:#b06fc9}.avatar.a4{background:#c96f45}.avatar.a5{background:#2ba3a8}.avatar.a6{background:#8a71c9}
+.item .body{flex:1; min-width:0}
+.item .title{font-weight:700; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.item .sub{font-size:12.5px; color:var(--hint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.amt{font-weight:800; font-size:14.5px; white-space:nowrap}
+.amt.pos{color:var(--ok)} .amt.neg{color:var(--danger)} .amt.neu{color:var(--amber)}
+
+/* ---------- تب‌ها ---------- */
+.tabs{display:flex; gap:6px; padding:10px 14px 0; position:sticky; top:calc(58px + env(safe-area-inset-top)); z-index:15;
+  background:color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter:blur(8px)}
+.tabs button{
+  flex:1; min-height:40px; border:none; border-radius:12px; background:var(--card); color:var(--hint);
+  font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; border:1px solid var(--line);
+}
+.tabs button.on{background:linear-gradient(135deg,var(--grad-a),var(--grad-b)); color:#fff; border-color:transparent}
+
+/* ---------- نوار پیشرفت ---------- */
+.progress{height:9px; background:var(--card2); border-radius:99px; overflow:hidden}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:99px}
+
+/* ---------- شیت پایین ---------- */
+.sheet-wrap{position:fixed; inset:0; z-index:60}
+.sheet-backdrop{position:absolute; inset:0; background:rgba(10,20,16,.45)}
+.sheet{
+  position:absolute; bottom:0; left:0; right:0; max-width:540px; margin:0 auto;
+  background:var(--card); border-radius:22px 22px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  max-height:88dvh; overflow:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);
+}
+.sheet h3{margin:0 0 14px; font-size:16px; font-weight:800}
+.sheet-submit{display:none; margin-top:6px}
+body:not(.in-eitaa) .sheet-submit{display:flex}
+
+/* ---------- توست ---------- */
+.toast{
+  position:fixed; bottom:calc(26px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(20px);
+  background:#1d2b26; color:#fff; padding:11px 20px; border-radius:13px; font-size:13.5px; font-weight:700;
+  opacity:0; transition:.25s; z-index:80; max-width:86%; text-align:center; box-shadow:var(--shadow);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.toast.bad{background:#8f2f2c}
+
+/* ---------- جزئیات و کدهای فنی ---------- */
+.code{
+  direction:ltr; text-align:left; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px; word-break:break-all; background:var(--card); border:1px solid var(--line);
+  border-radius:9px; padding:9px 11px; color:var(--text); margin-top:6px;
+}
+.step{display:flex; gap:10px; align-items:flex-start; margin-bottom:10px}
+.step .n{
+  width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--accent-text);
+  font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; margin-top:2px;
+}
+.result-line{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line); font-weight:700}
+.result-line:last-child{border-bottom:none}
+.result-line .rn{
+  width:26px; height:26px; border-radius:8px; background:var(--card2); color:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none;
+}
+.verified{display:flex; align-items:center; gap:8px; padding:12px 14px; border-radius:13px; font-weight:800}
+.verified.ok{background:color-mix(in srgb,var(--ok) 13%, transparent); color:var(--ok)}
+.verified.bad{background:color-mix(in srgb,var(--danger) 13%, transparent); color:var(--danger)}
+
+/* ---------- آمار بالا ---------- */
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+.stat .v{font-size:17px; font-weight:800; color:var(--accent)}
+.stat .k{font-size:12px; color:var(--hint)}
+
+/* ---------- دعوت ---------- */
+.invite{display:flex; gap:8px; align-items:center; background:var(--card2); border-radius:12px; padding:9px 12px}
+.invite code{direction:ltr; font-family:ui-monospace,monospace; font-weight:800; font-size:13.5px; flex:1; text-align:center}
+
+/* ---------- هدر گرادیانی و کارت برنده ---------- */
+.hero{
+  background:linear-gradient(150deg,var(--grad-a),var(--grad-b));
+  color:#fff; border-radius:20px; padding:20px 18px; margin-bottom:12px;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--grad-b) 38%, transparent);
+}
+.hero .hero-hi{font-size:18px; font-weight:800}
+.hero .hero-sub{font-size:13px; opacity:.92; margin-top:2px}
+.hero .hero-note{font-size:12.5px; opacity:.85; margin-top:10px; line-height:1.8}
+.winner{
+  background:linear-gradient(150deg,var(--grad-a),var(--grad-b));
+  color:#fff; border-radius:20px; padding:30px 18px; text-align:center; margin-bottom:4px;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--grad-b) 38%, transparent);
+}
+.winner .w-label{font-size:12.5px; opacity:.88}
+.winner .w-name{font-size:24px; font-weight:800; margin-top:8px}
+@keyframes fadeUp{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.card,.list,.stat,.hero,.winner,.tabs{animation:fadeUp .2s ease}
+.footer{padding:22px 16px 8px; text-align:center; color:var(--hint); font-size:11.5px}
+@media (max-width:360px){ .actions{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<noscript>برای استفاده از دخلِ ما باید جاوااسکریپت فعال باشد.</noscript>
+<div id="app"><div id="view"></div></div>
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="sheet" id="sheet-panel"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+'use strict';
+/* ================= تنظیمات — فقط این سه مقدار را بعد از استقرار عوض کن ================= */
+const CONFIG = {
+  APP_NAME: 'دخلِ ما',
+  TAGLINE: 'حساب‌کتابِ گروه، شفاف و ساده',
+  // آدرس Cloudflare Worker — بعد از راه‌اندازی Worker این را با آدرس خودت جایگزین کن:
+  API_BASE: 'https://dakhlema.YOUR-SUBDOMAIN.workers.dev',
+  // آدرس برنامک در ایتا (بعد از ثبت در ربات myminiapp): eitaa.com/{نام‌کاربری_برنامه}/{نام‌کوتاه‌برنامک}
+  MINIAPP_URL: 'https://eitaa.com/dakhlema_app/dakhle',
+};
+
+/* ================= ابزارها ================= */
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = s => String(s).replace(/\d/g, d => FA[d]);
+const toEn = s => String(s ?? '').replace(/[۰-۹]/g, d => FA.indexOf(d));
+const money = n => fa((Number(n) || 0).toLocaleString('en-US')).replace(/,/g, '٬');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = s => { const n = Number(toEn(s).replace(/[^\d]/g, '')); return isFinite(n) ? n : 0; };
+const fmtDate = ts => { try { return new Intl.DateTimeFormat('fa-IR', {dateStyle:'medium', timeStyle:'short'}).format(new Date(ts)); } catch(e) { return new Date(ts).toLocaleString('fa-IR'); } };
+const $ = sel => document.querySelector(sel);
+const AVA = ['a1','a2','a3','a4','a5','a6'];
+const avaClass = uid => AVA[Math.abs(Number(uid) || 0) % AVA.length];
+const initial = name => (String(name || '؟').trim()[0] || '؟');
+
+async function sha256hex(str){
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/* قرعه‌ی بازتولیدپذیر: همین تابع در سرور هم اجرا می‌شود؛ هر کسی با seed می‌تواند نتیجه را از نو بسازد */
+const RAFFLE_ALGO = 'sha256-fisher-yates-v1';
+async function seededShuffle(items, seed){
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--){
+    const hx = await sha256hex(seed + ':' + i);
+    const r = parseInt(hx.slice(0, 8), 16) / 4294967296;
+    const j = Math.floor(r * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const TYPE_LABEL = { fund:'صندوق گردشی', expense:'خرج دورهمی' };
+
+/* ================= لایه‌ی ایتا (SDK) ================= */
+const Eitaa = {
+  wa: null, _mainCb: null,
+  init(){
+    this.wa = (window.Eitaa && window.Eitaa.WebApp) ? window.Eitaa.WebApp : null;
+    document.body.classList.toggle('in-eitaa', this.inEitaa());
+    if (!this.wa) return;
+    try { this.wa.ready(); this.wa.expand(); } catch(e){}
+    this.applyTheme();
+    try {
+      this.wa.setHeaderColor(this.wa.themeParams?.secondary_bg_color || '#ffffff');
+      this.wa.setBackgroundColor(this.wa.themeParams?.bg_color || '#f4f7f6');
+    } catch(e){}
+    try { this.wa.onEvent('themeChanged', () => this.applyTheme()); } catch(e){}
+    try { this.wa.onEvent('backButtonClicked', () => goBack()); } catch(e){}
+  },
+  inEitaa(){ return !!(this.wa && typeof this.wa.initData === 'string' && this.wa.initData.length > 0); },
+  applyTheme(){
+    const tp = this.wa?.themeParams || {}; const st = document.documentElement.style;
+    const set = (k, v) => { if (v) st.setProperty(k, v); };
+    set('--bg', tp.bg_color); set('--card', tp.secondary_bg_color); set('--card2', tp.bg_color);
+    set('--text', tp.text_color); set('--hint', tp.hint_color);
+    set('--accent', tp.button_color); set('--accent-2', tp.button_color); set('--accent-text', tp.button_text_color);
+    set('--line', tp.hint_color ? tp.hint_color + '44' : null);
+  },
+  setBack(on){ try { on ? this.wa?.BackButton?.show() : this.wa?.BackButton?.hide(); } catch(e){} },
+  main(text, cb, active = true){
+    const mb = this.wa?.MainButton; if (!mb) return;
+    try {
+      mb.setText(text); mb.setParams({ is_active: active, is_visible: true });
+      if (this._mainCb) mb.offClick(this._mainCb);
+      this._mainCb = cb; mb.onClick(cb); mb.show();
+    } catch(e){}
+  },
+  hideMain(){ try { if (this._mainCb && this.wa?.MainButton) this.wa.MainButton.offClick(this._mainCb); this._mainCb = null; this.wa?.MainButton?.hide(); } catch(e){} },
+  alert(m){ const w = this.wa; if (w?.showAlert) w.showAlert(String(m)); else alert(String(m)); },
+  confirm(m){ const w = this.wa; if (w?.showConfirm) return new Promise(res => w.showConfirm(String(m), ok => res(!!ok))); return Promise.resolve(window.confirm(String(m))); },
+  haptic(kind = 'light'){ try { this.wa?.HapticFeedback?.impactOccurred(kind); } catch(e){} },
+  share(link, text){
+    const u = `https://eitaa.com/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+    if (this.wa?.openEitaaLink) this.wa.openEitaaLink(u); else window.open(u, '_blank');
+  },
+  async copy(t){
+    try { await navigator.clipboard.writeText(t); return true; } catch(e){}
+    try { const i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); return true; } catch(e){ return false; }
+  },
+  startParam(){
+    const q = new URLSearchParams(location.search);
+    return this.wa?.initDataUnsafe?.start_param || q.get('tgWebAppStartParam') || q.get('startapp') || q.get('start') || null;
+  }
+};
+
+/* ================= ارتباط با سرور ================= */
+async function api(path, opts = {}){
+  const res = await fetch(CONFIG.API_BASE.replace(/\/+$/, '') + path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('خطای سرور (' + fa(res.status) + ')'));
+  return data;
+}
+
+/* ================= حالت دمو (وقتی خارج از ایتا باز شود) ================= */
+const Demo = {
+  KEY: 'pakhesab_demo_v2',
+  db: null,
+  async load(){
+    if (this.db) return;
+    try { this.db = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch(e){}
+    if (!this.db) { this.db = { treasuries:{}, raffles:{}, me:{ id:'100', name:'کاربر نمونه' } }; await this.seed(); this.save(); }
+  },
+  save(){ try { localStorage.setItem(this.KEY, JSON.stringify(this.db)); } catch(e){} },
+  async seed(){
+    const uids = ['100','101','102','103','104','105'];
+    const names = { '100':'کاربر نمونه','101':'سارا محمدی','102':'محمد رضایی','103':'رضا کریمی','104':'نگار احمدی','105':'امیر شریفی' };
+    const seed = '9f2ce1a44b7d5e0a8c3b6d1e2f4a5b6c';
+    const order = await seededShuffle([...uids].sort(), seed);
+    const members = uids.map(u => ({ uid:u, name:names[u] }));
+    const now = Date.now(), day = 86400000;
+    const ledger = [];
+    for (const r of [1, 2]) {
+      const skip = r === 1 ? '105' : '104';
+      for (const u of uids) if (u !== skip) ledger.push({ id:'p'+r+u, uid:u, amount:500000, kind:'pay', round:r, note:'', ts:now - (3 - r) * day, byUid:'100' });
+    }
+    const w1 = order[0];
+    ledger.push({ id:'po1', uid:w1, amount:2500000, kind:'payout', round:1, note:'پرداخت دور ۱ به نوبت‌دار', ts:now - day, byUid:'100' });
+    this.db.treasuries.D1 = {
+      id:'D1', name:'صندوق عیدی فامیلی', desc:'هر ماه ۵۰۰ تومان؛ آخر سال همه عیدی می‌گیریم!', type:'fund',
+      amount:500000, rounds:6, currency:'IRT', members, creatorUid:'100', ledger,
+      roundsOrder: order.map((u, i) => ({ n:i + 1, uid:u })),
+      raffles:[{ ts:now - 20 * day, seed, algo:RAFFLE_ALGO, input:[...uids].sort().map(u => ({ uid:u, name:names[u] })), result:order.map(u => ({ uid:u, name:names[u] })), title:'ترتیب نوبت‌های صندوق' }],
+      expenses:[], createdAt:now - 20 * day, remindOn:true
+    };
+    this.db.treasuries.D2 = {
+      id:'D2', name:'سفر شمال — خرج دورهمی', desc:'هزینه‌های سفر یلدا', type:'expense',
+      amount:0, rounds:0, currency:'IRT', members, creatorUid:'100', ledger:[], roundsOrder:[], raffles:[],
+      expenses:[
+        { id:'e1', payerUid:'101', amount:1200000, note:'اجاره ویلا', ts:now - 4 * day },
+        { id:'e2', payerUid:'103', amount:450000, note:'بنزین رفت‌وبرگشت', ts:now - 3 * day },
+        { id:'e3', payerUid:'105', amount:384000, note:'شام شب یلدا', ts:now - 2 * day },
+      ],
+      createdAt:now - 5 * day
+    };
+  },
+  async auth(){ await this.load(); return { user:{ ...this.db.me }, token:'demo' }; },
+  async list(){
+    await this.load();
+    return { treasuries: Object.values(this.db.treasuries).map(t => Demo.summary(t)) };
+  },
+  summary(t){
+    const collected = t.ledger.filter(l => l.kind === 'pay').reduce((s, l) => s + l.amount, 0);
+    const roundsDone = t.roundsOrder.filter(r => t.ledger.some(l => l.kind === 'payout' && l.round === r.n)).length;
+    const expensesTotal = (t.expenses || []).reduce((s, e) => s + e.amount, 0);
+    return { id:t.id, name:t.name, desc:t.desc, type:t.type, amount:t.amount, rounds:t.rounds,
+      memberCount:t.members.length, collected, roundsDone, expensesTotal, creatorUid:t.creatorUid, createdAt:t.createdAt };
+  },
+  async create(p){
+    await this.load();
+    const id = 'D' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    this.db.treasuries[id] = { id, name:p.name, desc:p.desc || '', type:p.type, amount:p.amount, rounds:p.rounds,
+      currency:'IRT', members:[{ uid:this.db.me.id, name:this.db.me.name }], creatorUid:this.db.me.id,
+      ledger:[], roundsOrder:[], raffles:[], expenses:[], createdAt:Date.now(), remindOn:false };
+    this.save(); return { id };
+  },
+  async get(id){
+    await this.load(); const t = this.db.treasuries[id];
+    if (!t) throw new Error('خزانه پیدا نشد');
+    if (!t.members.some(m => m.uid === this.db.me.id)) throw new Error('شما عضو این خزانه نیستید');
+    return { ...t, inviteCode:id };
+  },
+  async join(id){
+    await this.load(); const t = this.db.treasuries[id];
+    if (!t) throw new Error('خزانه با این کد پیدا نشد');
+    if (!t.members.some(m => m.uid === this.db.me.id)) t.members.push({ uid:this.db.me.id, name:this.db.me.name });
+    this.save(); return { ok:true };
+  },
+  async payment(tid, p){
+    await this.load(); const t = this.db.treasuries[tid];
+    t.ledger.push({ id:'p' + Math.random().toString(36).slice(2, 7), uid:p.uid, amount:p.amount, kind:p.kind, round:p.round, note:p.note || '', ts:Date.now(), byUid:this.db.me.id });
+    this.save(); return { ok:true };
+  },
+  async expense(tid, p){
+    await this.load(); const t = this.db.treasuries[tid];
+    t.expenses.push({ id:'e' + Math.random().toString(36).slice(2, 7), payerUid:p.payerUid, amount:p.amount, note:p.note || '', ts:Date.now() });
+    this.save(); return { ok:true };
+  },
+  async raffleOrder(tid){
+    await this.load(); const t = this.db.treasuries[tid];
+    if (t.roundsOrder.length) throw new Error('قرعه قبلاً کشیده شده است');
+    const seed = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const input = [...t.members].sort((a, b) => a.uid.localeCompare(b.uid));
+    const result = await seededShuffle(input.map(m => m.uid), seed);
+    t.roundsOrder = result.map((u, i) => ({ n:i + 1, uid:u }));
+    t.raffles.push({ ts:Date.now(), seed, algo:RAFFLE_ALGO, input, result:result.map(u => ({ uid:u, name:(t.members.find(m => m.uid === u) || {}).name || u })), title:'ترتیب نوبت‌های صندوق' });
+    this.save(); return { ok:true, raffle:t.raffles[t.raffles.length - 1] };
+  },
+  async quickRaffle(p){
+    await this.load();
+    const id = 'R' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const seed = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const result = await seededShuffle([...p.options].sort(), seed);
+    const r = { id, title:p.title, options:p.options, seed, algo:RAFFLE_ALGO, input:[...p.options].sort(), result, ts:Date.now() };
+    this.db.raffles[id] = r; this.save(); return { ...r, id };
+  },
+  async getRaffle(id){ await this.load(); const r = this.db.raffles[id]; if (!r) throw new Error('قرعه پیدا نشد'); return r; }
+};
+
+/* ================= لایه‌ی داده (سرور یا دمو) ================= */
+const S = { user:null, token:null, demo:false, treasuries:[], cur:null, tab:'ledger', hist:[], booted:false };
+
+const Store = {
+  async auth(initData){
+    if (S.demo) return Demo.auth();
+    const r = await api('/api/auth', { method:'POST', body:{ initData } });
+    S.user = r.user; S.token = r.token; return r;
+  },
+  async list(){ const r = S.demo ? await Demo.list() : await api('/api/treasuries'); S.treasuries = r.treasuries; return r.treasuries; },
+  async create(p){ return S.demo ? Demo.create(p) : api('/api/treasuries', { method:'POST', body:p }); },
+  async get(id){ return S.demo ? Demo.get(id) : api('/api/treasuries/' + encodeURIComponent(id)); },
+  async join(id){ return S.demo ? Demo.join(id) : api('/api/treasuries/' + encodeURIComponent(id) + '/join', { method:'POST', body:{} }); },
+  async payment(tid, p){ return S.demo ? Demo.payment(tid, p) : api('/api/treasuries/' + encodeURIComponent(tid) + '/payments', { method:'POST', body:p }); },
+  async expense(tid, p){ return S.demo ? Demo.expense(tid, p) : api('/api/treasuries/' + encodeURIComponent(tid) + '/expenses', { method:'POST', body:p }); },
+  async raffleOrder(tid){ return S.demo ? Demo.raffleOrder(tid) : api('/api/treasuries/' + encodeURIComponent(tid) + '/raffle', { method:'POST', body:{} }); },
+  async quickRaffle(p){ return S.demo ? Demo.quickRaffle(p) : api('/api/raffles', { method:'POST', body:p }); },
+  async getRaffle(id){ return S.demo ? Demo.getRaffle(id) : api('/api/raffles/' + encodeURIComponent(id)); }
+};
+
+/* ================= ناوبری ================= */
+const viewEl = () => document.getElementById('view');
+function render(html){ viewEl().innerHTML = html; window.scrollTo(0, 0); }
+function go(name, params){
+  S.hist.push({ name:S.view || 'home', params:S.viewParams || {} });
+  S.view = name; S.viewParams = params || {};
+  Eitaa.setBack(true); Eitaa.hideMain();
+  renderView();
+}
+function goBack(){
+  if (!document.getElementById('sheet').hidden) { closeSheet(); return; }
+  const prev = S.hist.pop();
+  if (!prev) { Eitaa.setBack(false); return; }
+  S.view = prev.name; S.viewParams = prev.params;
+  if (prev.name === 'treasury') { renderView(true); } else { Eitaa.setBack(S.hist.length > 0); renderView(); }
+}
+function renderView(skipReload){
+  const v = S.view;
+  if (v === 'home') return renderHome();
+  if (v === 'create') return renderCreate();
+  if (v === 'join') return renderJoin();
+  if (v === 'raffle') return renderRaffle();
+  if (v === 'treasury') return renderTreasury(skipReload);
+}
+
+/* ================= شیت و توست ================= */
+function openSheet(html){
+  $('#sheet').hidden = false; $('#sheet-panel').innerHTML = html;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  $('#sheet').hidden = true; $('#sheet-panel').innerHTML = '';
+  document.body.style.overflow = ''; Eitaa.hideMain();
+}
+let toastTimer;
+function toast(msg, ok = true){
+  const t = $('#toast'); t.textContent = msg;
+  t.className = 'toast show' + (ok ? '' : ' bad'); t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; t.hidden = true; }, 2600);
+}
+function submitBar(id, label){
+  return `<button class="btn primary sheet-submit" id="${id}" onclick="void 0">${esc(label)}</button>`;
+}
+document.getElementById('sheet-backdrop').addEventListener('click', closeSheet);
+</script>
+<!--JS_VIEWS-->
+<script>
+'use strict';
+/* ================= کمکی‌های نمایش ================= */
+function memberName(t, uid){ const m = (t.members || []).find(x => x.uid === uid); return m ? m.name : ('کاربر ' + fa(uid)); }
+const isCreator = t => t.creatorUid === (S.user && S.user.id);
+function roundPaid(t, n){ return (t.ledger || []).filter(l => l.kind === 'pay' && l.round === n); }
+function roundPayout(t, n){ return (t.ledger || []).find(l => l.kind === 'payout' && l.round === n); }
+function currentRound(t){ const r = (t.roundsOrder || []).find(rr => roundPaid(t, rr.n).length < t.members.length); return r ? r.n : null; }
+function itemName(it){ return typeof it === 'string' ? it : (it.name || fa(it.uid)); }
+
+function computeSettlement(t){
+  const bal = {}; t.members.forEach(m => { bal[m.uid] = 0; });
+  const share = t.members.length || 1;
+  t.expenses.forEach(e => {
+    const base = Math.floor(e.amount / share); let rem = e.amount - base * share;
+    t.members.forEach(m => { let o = base; if (rem > 0) { o += 1; rem--; } bal[m.uid] -= o; });
+    bal[e.payerUid] += e.amount;
+  });
+  const debtors = Object.entries(bal).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
+  const creditors = Object.entries(bal).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < debtors.length && j < creditors.length){
+    const pay = Math.min(-debtors[i][1], creditors[j][1]);
+    out.push({ from: memberName(t, debtors[i][0]), to: memberName(t, creditors[j][0]), amount: pay });
+    debtors[i] = [debtors[i][0], debtors[i][1] + pay];
+    creditors[j] = [creditors[j][0], creditors[j][1] - pay];
+    if (debtors[i][1] >= 0) i++;
+    if (creditors[j][1] <= 0) j++;
+  }
+  return out;
+}
+
+function renderSplash(msg){
+  Eitaa.setBack(false); Eitaa.hideMain();
+  render(`<div class="splash">
+    <div class="logo">${esc(CONFIG.APP_NAME[0])}</div>
+    <div style="font-weight:800; font-size:19px">${esc(CONFIG.APP_NAME)}</div>
+    <div class="muted">${esc(CONFIG.TAGLINE)}</div>
+    <div class="spinner" style="margin-top:10px"></div>
+    <div class="muted small">${esc(msg || '')}</div>
+  </div>`);
+}
+
+function renderError(msg){
+  render(`<div class="splash">
+    <div class="logo" style="background:var(--danger)">${esc(CONFIG.APP_NAME[0])}</div>
+    <div style="font-weight:800">مشکل در راه‌اندازی</div>
+    <div class="muted" style="text-align:center; max-width:320px">${esc(msg)}</div>
+    <button class="btn primary" id="btn-retry" style="max-width:220px">تلاش دوباره</button>
+    ${S.demo ? '' : '<div class="muted small">اگر مشکل ادامه داشت، اتصال اینترنت و آدرس سرور را بررسی کن.</div>'}
+  </div>`);
+  $('#btn-retry').onclick = () => { S.booted = false; boot(); };
+}
+
+function renderSetup(){
+  render(`<div class="pad" style="padding-top:26px">
+    <div class="card">
+      <h2 style="margin:0 0 10px; font-size:17px">اتصال سرور برقرار نشد</h2>
+      <p class="muted" style="margin:0 0 12px">برنامک ${esc(CONFIG.APP_NAME)} هنوز به سرور خودش وصل نشده است. برای راه‌اندازی:</p>
+      <div class="step"><div class="n">۱</div><div>یک Worker رایگان در Cloudflare بساز و فایل <b>worker.js</b> را در آن بگذار.</div></div>
+      <div class="step"><div class="n">۲</div><div>آدرس workers.dev را در فایل index.html، در متغیر <b>CONFIG.API_BASE</b> جایگزین کن.</div></div>
+      <div class="step"><div class="n">۳</div><div>توکن برنامه را از ربات myminiapp بگیر و به‌عنوان Secret با نام <b>APP_TOKEN</b> در Worker ثبت کن.</div></div>
+      <p class="muted small" style="margin:10px 0 0">توضیح کامل در فایل README کنار همین فایل هست.</p>
+    </div>
+  </div>`);
+}
+
+/* ================= خانه ================= */
+function renderHome(){
+  S.view = 'home'; S.hist = []; Eitaa.setBack(false); Eitaa.hideMain();
+  const total = S.treasuries.filter(t => t.type === 'fund').reduce((s, t) => s + (t.collected || 0), 0);
+  const items = S.treasuries.map(t => `
+    <div class="item" data-tid="${esc(t.id)}">
+      <div class="avatar ${avaClass(t.id.charCodeAt(1))}">${esc(initial(t.name))}</div>
+      <div class="body">
+        <div class="title">${esc(t.name)}</div>
+        <div class="sub">${esc(TYPE_LABEL[t.type] || t.type)} · ${fa(t.memberCount)} عضو${t.type === 'fund' ? ' · دور ' + fa(t.roundsDone) + ' از ' + fa(t.rounds) : ''}</div>
+      </div>
+      ${t.type === 'fund' ? `<div class="amt pos">+${money(t.collected)}</div>` : `<div class="amt neg">${money(t.expensesTotal || 0)}</div>`}
+    </div>`).join('');
+  render(`
+    <div class="topbar">
+      <div class="logo">${esc(CONFIG.APP_NAME[0])}</div>
+      <h1>${esc(CONFIG.APP_NAME)}</h1>
+      ${S.demo ? '<span class="chip warn">حالت آزمایشی</span>' : '<span class="chip acc">متصل به ایتا</span>'}
+    ${S.demo ? '<span class="chip warn" style="position:absolute; top:calc(12px + env(safe-area-inset-top)); left:16px">حالت آزمایشی</span>' : '<span class="chip acc">متصل به ایتا</span>'}
+    </div>
+    <div class="pad">
+      <div class="hero">
+        <div class="hero-hi">سلام ${esc((S.user && S.user.name) || 'دوست من')} 👋</div>
+        <div class="hero-sub">${esc(CONFIG.TAGLINE)}</div>
+        <div class="hero-note">صندوق گردشی، خرج دورهمی و قرعه‌کشی گروهی — با دفتری که هیچ‌کس نمی‌تواند بی‌صدا دستکاریش کند.</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v">${fa(S.treasuries.length)}</div><div class="k">خزانه‌ی فعال</div></div>
+        <div class="stat"><div class="v">${money(total)} <span class="small muted">ت</span></div><div class="k">مجموع جمع‌شده در صندوق‌ها</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btn-new">＋ خزانه جدید</button>
+        <button class="btn" id="btn-raffle">قرعه‌کش</button>
+        <button class="btn ghost full" id="btn-join">پیوستن با کد دعوت</button>
+      </div>
+      <h2 class="section">خزانه‌های من</h2>
+      ${items ? '<div class="list">' + items + '</div>' : '<div class="empty">هنوز خزانه‌ای نداری.<br>با «خزانه جدید» اولین صندوق گروهت را بساز.</div>'}
+      <div class="footer">${esc(CONFIG.APP_NAME)} نسخه ۱٫۰ — حساب‌کتابِ شفافِ گروه‌ها</div>
+    </div>`);
+  $('#btn-new').onclick = () => { Eitaa.haptic(); go('create'); };
+  $('#btn-raffle').onclick = () => { Eitaa.haptic(); go('raffle'); };
+  $('#btn-join').onclick = () => { Eitaa.haptic(); go('join'); };
+  document.querySelectorAll('[data-tid]').forEach(el => el.onclick = () => { Eitaa.haptic(); openTreasury(el.dataset.tid, false); });
+}
+
+/* ================= ساخت خزانه ================= */
+function renderCreate(){
+  const state = { type:'fund' };
+  render(`
+    <div class="topbar"><button class="iconbtn" id="tb-back">→</button><h1>خزانه جدید</h1></div>
+    <div class="pad">
+      <div class="field"><label>نام خزانه</label><input id="f-name" placeholder="مثلاً: صندوق عیدی فامیلی" maxlength="60"></div>
+      <div class="field"><label>نوع خزانه</label>
+        <div class="seg" id="seg-type">
+          <button data-t="fund" class="on">صندوق گردشی</button>
+          <button data-t="expense">خرج دورهمی</button>
+        </div>
+        <div class="hintline" id="type-hint">ماهانه همه مبلغ را می‌دهند و هر دور یک نفر نوبتش می‌رسد؛ ترتیب نوبت‌ها با قرعه‌کشی مشخص می‌شود.</div>
+      </div>
+      <div class="field" id="row-amount"><label>مبلغ هر نوبت (تومان)</label><input id="f-amount" inputmode="numeric" placeholder="۵۰۰٬۰۰۰"></div>
+      <div class="field" id="row-rounds"><label>تعداد دورها</label><input id="f-rounds" inputmode="numeric" value="۶"></div>
+      <div class="field"><label>توضیح (اختیاری)</label><textarea id="f-desc" placeholder="قواعد صندوق را همین‌جا بنویس…"></textarea></div>
+      <button class="btn primary sheet-submit" id="btn-create2">ساخت خزانه</button>
+    </div>`);
+  $('#tb-back').onclick = goBack;
+  const hint = {
+    fund: 'ماهانه همه مبلغ را می‌دهند و هر دور یک نفر نوبتش می‌رسد؛ ترتیب نوبت‌ها با قرعه‌کشی مشخص می‌شود.',
+    expense: 'هر خرجی که یکی می‌کند ثبت می‌شود و آخرش کمترین تعداد انتقال برای تسویه پیشنهاد می‌شود.'
+  };
+  document.querySelectorAll('#seg-type button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#seg-type button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); state.type = b.dataset.t; $('#type-hint').textContent = hint[state.type];
+    $('#row-amount').style.display = state.type === 'fund' ? '' : 'none';
+    $('#row-rounds').style.display = state.type === 'fund' ? '' : 'none';
+  });
+  const submit = async () => {
+    const name = $('#f-name').value.trim();
+    if (name.length < 2) return toast('نام خزانه را بنویس', false);
+    const amount = state.type === 'fund' ? num($('#f-amount').value) : 0;
+    const rounds = state.type === 'fund' ? num($('#f-rounds').value) : 0;
+    if (state.type === 'fund' && amount < 1000) return toast('مبلغ هر نوبت را درست وارد کن', false);
+    if (state.type === 'fund' && (rounds < 2 || rounds > 60)) return toast('تعداد دورها بین ۲ تا ۶۰', false);
+    const p = { name, type:state.type, amount, rounds, desc:$('#f-desc').value.trim().slice(0, 200) };
+    try {
+      const r = await Store.create(p);
+      toast('خزانه ساخته شد ✓'); Eitaa.haptic('medium');
+      await openTreasury(r.id, false);
+    } catch(e){ toast(e.message, false); }
+  };
+  $('#btn-create2').onclick = submit;
+  Eitaa.main('ساخت خزانه', submit);
+}
+
+/* ================= پیوستن با کد ================= */
+function renderJoin(){
+  render(`
+    <div class="topbar"><button class="iconbtn" id="tb-back">→</button><h1>پیوستن با کد</h1></div>
+    <div class="pad">
+      <div class="card">
+        <p class="muted" style="margin-top:0">کد دعوت را که مدیر خزانه برایت فرستاد وارد کن (مثلاً <b>D7K2XQ</b>)، یا لینک دعوت را داخل ایتا باز کن.</p>
+        <div class="field"><input id="f-code" placeholder="کد دعوت" style="direction:ltr; text-align:center; font-weight:800; letter-spacing:2px"></div>
+        <button class="btn primary" id="btn-join2">پیوستن</button>
+      </div>
+    </div>`);
+  $('#tb-back').onclick = goBack;
+  $('#btn-join2').onclick = async () => {
+    const code = $('#f-code').value.trim().toUpperCase().replace(/^JOIN-/, '');
+    if (!code) return toast('کد دعوت را وارد کن', false);
+    openTreasury(code, true);
+  };
+}
+
+/* ================= قرعه‌کش مستقل (شفاف) ================= */
+function renderRaffle(){
+  render(`
+    <div class="topbar"><button class="iconbtn" id="tb-back">→</button><h1>قرعه‌کش</h1></div>
+    <div class="pad" id="raffle-body">
+      <div class="card">
+        <p class="muted" style="margin-top:0">برای قرعه‌کشی کانال، دورهمی یا هر رخداد دیگری — یک نفر به‌عنوان برنده انتخاب می‌شود.</p>
+        <div class="field"><label>عنوان قرعه‌کشی</label><input id="r-title" placeholder="مثلاً: قرعه‌کشی کانال — برنده‌ی این هفته" maxlength="60"></div>
+        <div class="field"><label>گزینه‌ها (هر خط یک گزینه یا نام)</label><textarea id="r-options" placeholder="سارا&#10;محمد&#10;رضا&#10;نگار&#10;امیر"></textarea></div>
+        <button class="btn primary" id="btn-draw">قرعه بکش</button>
+      </div>
+      <div id="raffle-result"></div>
+    </div>`);
+  $('#tb-back').onclick = goBack;
+  $('#btn-draw').onclick = async () => {
+    const title = $('#r-title').value.trim() || 'قرعه‌کشی';
+    const options = $('#r-options').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (options.length < 2) return toast('حداقل دو گزینه لازم است', false);
+    if (options.length > 200) return toast('حداکثر ۲۰۰ گزینه', false);
+    $('#btn-draw').disabled = true;
+    try {
+      const r = await Store.quickRaffle({ title, options });
+      Eitaa.haptic('medium');
+      $('#raffle-result').innerHTML = `
+        <div class="winner">
+          <div class="w-label">برنده‌ی «${esc(r.title)}»</div>
+          <div class="w-name">${esc(itemName(r.result[0]))}</div>
+        </div>
+        <button class="btn primary" id="rb-share" style="margin-top:14px">اشتراک نتیجه</button>`;
+      $('#rb-share').onclick = () => Eitaa.share(CONFIG.MINIAPP_URL + '?startapp=raffle-' + r.id, `نتیجه‌ی قرعه‌کشی «${r.title}»: برنده — ${itemName(r.result[0])} (با ${CONFIG.APP_NAME})`);
+      toast('قرعه کشیده شد ✓');
+    } catch(e){ toast(e.message, false); }
+    $('#btn-draw').disabled = false;
+  };
+}
+
+/* ================= صفحه خزانه ================= */
+async function openTreasury(id, autoJoin){
+  try {
+    S.cur = await Store.get(id);
+  } catch(e){
+    if (autoJoin) {
+      try { await Store.join(id); S.cur = await Store.get(id); }
+      catch(e2){ toast(e2.message, false); return backHome(); }
+    } else { toast(e.message, false); return backHome(); }
+  }
+  go('treasury');
+}
+async function backHome(){
+  try { await Store.list(); } catch(e){}
+  S.view = 'home'; S.hist = []; Eitaa.setBack(false); renderHome();
+}
+
+async function renderTreasury(skipFetch){
+  if (!S.cur) { S.view = 'home'; return renderHome(); }
+  if (!skipFetch) { try { S.cur = await Store.get(S.cur.id); } catch(e){ toast(e.message, false); return backHome(); } }
+  const t = S.cur;
+  S.view = 'treasury';
+  Eitaa.setBack(true); Eitaa.hideMain();
+  const tabs = t.type === 'fund'
+    ? [['ledger','دفتر'], ['rounds','نوبت‌ها'], ['members','اعضا']]
+    : [['expenses','خرج‌ها'], ['members','اعضا']];
+  if (!tabs.some(x => x[0] === S.tab)) S.tab = tabs[0][0];
+  const collected = (t.ledger || []).filter(l => l.kind === 'pay').reduce((s, l) => s + l.amount, 0);
+  const paidRounds = (t.roundsOrder || []).filter(r => roundPayout(t, r.n)).length;
+  const cr = currentRound(t);
+  const expTotal = (t.expenses || []).reduce((s, e) => s + e.amount, 0);
+  const headStats = t.type === 'fund'
+    ? `<div class="stats">
+        <div class="stat"><div class="v">${money(collected)} <span class="small muted">ت</span></div><div class="k">مجموع جمع‌شده</div></div>
+        <div class="stat"><div class="v">${fa(paidRounds)} از ${fa(t.rounds)}</div><div class="k">دورهای پرداخت‌شده</div></div>
+      </div>
+      <div class="progress" style="margin-bottom:12px"><i style="width:${t.rounds ? Math.round(paidRounds / t.rounds * 100) : 0}%"></i></div>
+      ${cr ? `<div class="chip acc" style="margin-bottom:12px">دور جاری: نوبت ${esc(memberName(t, (t.roundsOrder.find(r => r.n === cr) || {}).uid))}</div>` : ''}`
+    : `<div class="stats">
+        <div class="stat"><div class="v">${money(expTotal)} <span class="small muted">ت</span></div><div class="k">مجموع خرج‌ها</div></div>
+        <div class="stat"><div class="v">${money(Math.round(expTotal / (t.members.length || 1)))} <span class="small muted">ت</span></div><div class="k">سهم هر نفر</div></div>
+      </div>`;
+  render(`
+    <div class="topbar"><button class="iconbtn" id="tb-back">→</button><h1>${esc(t.name)}</h1><span class="chip">${esc(TYPE_LABEL[t.type])}</span></div>
+    <div class="pad" style="padding-bottom:6px">
+      ${t.desc ? `<div class="muted small" style="margin-bottom:10px">${esc(t.desc)}</div>` : ''}
+      ${headStats}
+      <div class="invite">
+        <span class="muted small">کد دعوت:</span><code>${esc(t.id)}</code>
+        <button class="btn sm ghost" id="btn-copycode">کپی</button>
+        <button class="btn sm primary" id="btn-invite">دعوت</button>
+      </div>
+    </div>
+    <div class="tabs">${tabs.map(x => `<button data-tab="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+    <div class="pad" id="tab-body"></div>`);
+  $('#tb-back').onclick = goBack;
+  $('#btn-copycode').onclick = async () => { (await Eitaa.copy(t.id)) ? toast('کد کپی شد ✓') : toast('کپی نشد — دستی انتخاب کن', false); };
+  $('#btn-invite').onclick = () => {
+    const link = CONFIG.MINIAPP_URL + '?startapp=join-' + t.id;
+    Eitaa.share(link, `به خزانه‌ی «${t.name}» در ${CONFIG.APP_NAME} بپیوند؛ حساب‌کتابِ گروه شفاف و مرتب می‌شود.`);
+  };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderTreasury(true); });
+  drawTab(t);
+}
+
+function drawTab(t){
+  const el = $('#tab-body'); if (!el) return;
+  if (t.type === 'fund' && S.tab === 'ledger') el.innerHTML = tabLedger(t);
+  else if (t.type === 'fund' && S.tab === 'rounds') el.innerHTML = tabRounds(t);
+  else if (t.type === 'expense' && S.tab === 'expenses') el.innerHTML = tabExpenses(t);
+  else if (S.tab === 'members') el.innerHTML = tabMembers(t);
+  bindTab(t);
+}
+
+/* --- تب دفتر --- */
+function tabLedger(t){
+  const rows = [...(t.ledger || [])].sort((a, b) => b.ts - a.ts).map(l => {
+    const isPay = l.kind === 'pay';
+    return `<div class="item" style="cursor:default">
+      <div class="avatar ${avaClass(l.uid)}">${esc(initial(memberName(t, l.uid)))}</div>
+      <div class="body">
+        <div class="title">${esc(memberName(t, l.uid))}</div>
+        <div class="sub">${isPay ? 'پرداخت دور ' + fa(l.round) : 'برداشت دور ' + fa(l.round)} · ${esc(fmtDate(l.ts))}${l.note ? ' · ' + esc(l.note) : ''}</div>
+      </div>
+      <div class="amt ${isPay ? 'pos' : 'neu'}">${isPay ? '+' : ''}${money(l.amount)}</div>
+    </div>`;
+  }).join('');
+  return (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">هنوز تراکنشی ثبت نشده است.</div>')
+    + (isCreator(t) ? `<div class="actions" style="margin-top:14px"><button class="btn primary" id="btn-addpay">ثبت پرداخت</button></div>` : '<div class="muted small" style="margin-top:10px; text-align:center">ثبت پرداخت‌ها را مدیر صندوق انجام می‌دهد.</div>');
+}
+
+/* --- تب نوبت‌ها --- */
+function tabRounds(t){
+  const noDraw = !(t.roundsOrder || []).length;
+  const lastRaffle = (t.raffles || []).length ? t.raffles[t.raffles.length - 1] : null;
+  let head = '';
+  if (noDraw){
+    head = `<div class="card">
+      <b>قرعه‌ی ترتیب نوبت‌ها هنوز کشیده نشده</b>
+      <p class="muted small" style="margin:6px 0 12px">به‌جای اینکه مدیر تصمیم بگیرد کی اول باشد، ترتیب نوبت‌ها با قرعه مشخص می‌شود و بعد از آن قابل تغییر نیست.</p>
+      ${isCreator(t) ? '<button class="btn primary" id="btn-draw-order">قرعه‌ی ترتیب نوبت‌ها</button>' : '<div class="muted small">مدیر صندوق باید قرعه را بیندازد.</div>'}
+    </div>`;
+  } else if (lastRaffle){
+    head = `<div style="margin-bottom:12px"><span class="chip acc">ترتیب نوبت‌ها با قرعه مشخص شده</span></div>`;
+  }
+  const rows = (t.roundsOrder || []).map(r => {
+    const paid = roundPaid(t, r.n).length;
+    const po = roundPayout(t, r.n);
+    const canPayout = isCreator(t) && !po && paid === t.members.length;
+    return `<div class="item" style="cursor:default">
+      <div style="width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">${fa(r.n)}</div>
+      <div class="body">
+        <div class="title">${esc(memberName(t, r.uid))}</div>
+        <div class="sub">${fa(paid)} از ${fa(t.members.length)} پرداخت کرده${po ? ' · برداشت: ' + money(po.amount) : ''}</div>
+      </div>
+      ${po ? '<span class="badge ok">تکمیل</span>' : canPayout ? `<button class="btn sm primary" data-payout="${r.n}">ثبت برداشت</button>` : '<span class="badge amber">جاری</span>'}
+    </div>`;
+  }).join('');
+  return head + (rows ? '<div class="list">' + rows + '</div>' : '')
+    + (isCreator(t) && (t.roundsOrder || []).length ? `<div class="actions" style="margin-top:14px"><button class="btn primary" id="btn-addpay2">ثبت پرداخت عضو</button></div>` : '');
+}
+
+/* --- تب اعضا --- */
+function tabMembers(t){
+  const cr = currentRound(t);
+  const settlement = t.type === 'expense' ? computeSettlement(t) : [];
+  const bal = {};
+  if (t.type === 'expense'){
+    t.members.forEach(m => bal[m.uid] = 0);
+    const share = t.members.length || 1;
+    (t.expenses || []).forEach(e => {
+      const base = Math.floor(e.amount / share); let rem = e.amount - base * share;
+      t.members.forEach(m => { let o = base; if (rem > 0) { o += 1; rem--; } bal[m.uid] -= o; });
+      bal[e.payerUid] += e.amount;
+    });
+  }
+  const rows = t.members.map(m => {
+    let right = '';
+    if (t.type === 'fund' && cr != null) {
+      const okPay = roundPaid(t, cr).some(l => l.uid === m.uid);
+      right = `<span class="badge ${okPay ? 'ok' : 'no'}">${okPay ? 'پرداخت کرد' : 'نداده'}</span>`;
+    } else if (t.type === 'expense') {
+      const v = bal[m.uid] || 0;
+      right = `<div class="amt ${v > 0 ? 'pos' : v < 0 ? 'neg' : 'muted'}">${v > 0 ? '+' : ''}${money(v)}</div>`;
+    }
+    return `<div class="item" style="cursor:default">
+      <div class="avatar ${avaClass(m.uid)}">${esc(initial(m.name))}</div>
+      <div class="body"><div class="title">${esc(m.name)}${m.uid === t.creatorUid ? ' <span class="badge amber">مدیر</span>' : ''}${m.uid === (S.user && S.user.id) ? ' <span class="muted small">(من)</span>' : ''}</div></div>
+      ${right}
+    </div>`;
+  }).join('');
+  let extra = '';
+  if (t.type === 'expense'){
+    extra = `<div class="card" style="margin-top:14px">
+      <b>تسویه‌ی حداقلی</b>
+      <p class="muted small" style="margin:4px 0 10px">کمترین تعداد انتقال ممکن برای اینکه حساب همه صاف شود:</p>
+      ${settlement.length ? settlement.map(x => `<div class="result-line"><span style="flex:1">${esc(x.from)} ← ${esc(x.to)}</span><span class="amt neu">${money(x.amount)}</span></div>`).join('') : '<div class="verified ok">✓ حساب همه با همه صاف است</div>'}
+    </div>`;
+  }
+  return '<div class="list">' + rows + '</div>' + extra;
+}
+
+/* --- تب خرج‌ها --- */
+function tabExpenses(t){
+  const rows = [...(t.expenses || [])].sort((a, b) => b.ts - a.ts).map(e => `
+    <div class="item" style="cursor:default">
+      <div class="avatar ${avaClass(e.payerUid)}">${esc(initial(memberName(t, e.payerUid)))}</div>
+      <div class="body">
+        <div class="title">${esc(memberName(t, e.payerUid))} پرداخت کرد</div>
+        <div class="sub">${esc(fmtDate(e.ts))}${e.note ? ' · ' + esc(e.note) : ''}</div>
+      </div>
+      <div class="amt neg">${money(e.amount)}</div>
+    </div>`).join('');
+  return (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">هنوز خرجی ثبت نشده؛ اولین خرج دورهمی را اضافه کن.</div>')
+    + `<div class="actions" style="margin-top:14px"><button class="btn primary" id="btn-addexp">افزودن خرج</button></div>`;
+}
+
+function bindTab(t){
+  const addpay = $('#btn-addpay') || $('#btn-addpay2');
+  if (addpay) addpay.onclick = () => { Eitaa.haptic(); paymentSheet(t); };
+  const draw = $('#btn-draw-order');
+  if (draw) draw.onclick = async () => {
+    if (!(await Eitaa.confirm('قرعه‌ی ترتیب نوبت‌ها یک‌بار برای همیشه کنده می‌شود و قابل تغییر نیست؛ مطمئنی؟'))) return;
+    draw.disabled = true;
+    try {
+      await Store.raffleOrder(t.id);
+      S.cur = await Store.get(t.id); Eitaa.haptic('medium');
+      renderTreasury(true); toast('قرعه کشیده شد ✓');
+    } catch(e){ toast(e.message, false); draw.disabled = false; }
+  };
+  const addexp = $('#btn-addexp');
+  if (addexp) addexp.onclick = () => { Eitaa.haptic(); expenseSheet(t); };
+  document.querySelectorAll('[data-payout]').forEach(b => b.onclick = () => payoutSheet(t, num(b.dataset.payout)));
+}
+
+/* ================= شیت‌ها ================= */
+function optionsHtml(t, selected){
+  return t.members.map(m => `<option value="${esc(m.uid)}" ${String(m.uid) === String(selected) ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+}
+function paymentSheet(t){
+  const cr = currentRound(t) || 1;
+  const firstNonCreator = (t.members.find(m => m.uid !== t.creatorUid) || t.members[0] || {}).uid;
+  openSheet(`
+    <h3>ثبت پرداخت</h3>
+    <div class="field"><label>عضو</label><select id="s-member">${optionsHtml(t, firstNonCreator)}</select></div>
+    <div class="field"><label>دور</label><select id="s-round">${(t.roundsOrder && t.roundsOrder.length ? t.roundsOrder : Array.from({length:t.rounds}, (_, i) => ({ n:i + 1 }))).map(r => `<option value="${r.n}" ${r.n === cr ? 'selected' : ''}>دور ${fa(r.n)}</option>`).join('')}</select></div>
+    <div class="field"><label>مبلغ (تومان)</label><input id="s-amount" inputmode="numeric" value="${fa(t.amount)}"></div>
+    <div class="field"><label>یادداشت (اختیاری)</label><input id="s-note" maxlength="80" placeholder="مثلاً: کارت به کارت"></div>
+    <button class="btn primary sheet-submit" id="s-submit">ثبت</button>`);
+  const submit = async () => {
+    const uid = $('#s-member').value, amount = num($('#s-amount').value), round = num($('#s-round').value);
+    if (amount <= 0) return toast('مبلغ را درست وارد کن', false);
+    try { await Store.payment(t.id, { uid, amount, round, kind:'pay', note:$('#s-note').value.trim() }); closeSheet(); toast('پرداخت ثبت شد ✓'); Eitaa.haptic('medium'); S.cur = await Store.get(t.id); renderTreasury(true); }
+    catch(e){ toast(e.message, false); }
+  };
+  $('#s-submit').onclick = submit;
+  Eitaa.main('ثبت پرداخت', submit);
+}
+function payoutSheet(t, n){
+  const r = (t.roundsOrder || []).find(x => x.n === n); if (!r) return;
+  const pot = t.amount * t.members.length;
+  openSheet(`
+    <h3>ثبت برداشت دور ${fa(n)}</h3>
+    <p class="muted small" style="margin-top:0">نوبت‌دار این دور: <b>${esc(memberName(t, r.uid))}</b></p>
+    <div class="field"><label>مبلغ پرداخت‌شده به نوبت‌دار (تومان)</label><input id="s-amount" inputmode="numeric" value="${fa(pot)}"></div>
+    <div class="field"><label>یادداشت (اختیاری)</label><input id="s-note" maxlength="80"></div>
+    <button class="btn primary sheet-submit" id="s-submit">ثبت برداشت</button>`);
+  const submit = async () => {
+    const amount = num($('#s-amount').value);
+    if (amount <= 0) return toast('مبلغ را درست وارد کن', false);
+    try { await Store.payment(t.id, { uid:r.uid, amount, round:n, kind:'payout', note:$('#s-note').value.trim() }); closeSheet(); toast('برداشت ثبت شد ✓'); Eitaa.haptic('medium'); S.cur = await Store.get(t.id); renderTreasury(true); }
+    catch(e){ toast(e.message, false); }
+  };
+  $('#s-submit').onclick = submit;
+  Eitaa.main('ثبت برداشت', submit);
+}
+function expenseSheet(t){
+  openSheet(`
+    <h3>افزودن خرج</h3>
+    <div class="field"><label>پرداخت‌کننده</label><select id="s-member">${optionsHtml(t, S.user && S.user.id)}</select></div>
+    <div class="field"><label>مبلغ (تومان)</label><input id="s-amount" inputmode="numeric" placeholder="۴۵۰٬۰۰۰"></div>
+    <div class="field"><label>بابت</label><input id="s-note" maxlength="80" placeholder="مثلاً: بنزین رفت‌وبرگشت"></div>
+    <button class="btn primary sheet-submit" id="s-submit">ثبت خرج</button>`);
+  const submit = async () => {
+    const amount = num($('#s-amount').value);
+    if (amount <= 0) return toast('مبلغ را درست وارد کن', false);
+    try { await Store.expense(t.id, { payerUid:$('#s-member').value, amount, note:$('#s-note').value.trim() }); closeSheet(); toast('خرج ثبت شد ✓'); Eitaa.haptic('medium'); S.cur = await Store.get(t.id); renderTreasury(true); }
+    catch(e){ toast(e.message, false); }
+  };
+  $('#s-submit').onclick = submit;
+  Eitaa.main('ثبت خرج', submit);
+}
+
+/* ================= راه‌اندازی ================= */
+async function boot(){
+  if (S.booted) return; S.booted = true;
+  Eitaa.init();
+  renderSplash('در حال ورود…');
+  const sp = Eitaa.startParam();
+  try {
+    if (Eitaa.inEitaa()){
+      if (CONFIG.API_BASE.includes('YOUR-SUBDOMAIN')) return renderSetup();
+      await Store.auth(Eitaa.wa.initData);
+    } else {
+      S.demo = true;
+      await Store.auth('');
+    }
+  } catch(e){ return renderError('ورود ناموفق بود: ' + e.message); }
+  renderSplash('در حال بارگذاری خزانه‌ها…');
+  try { await Store.list(); } catch(e){ return renderError('بارگذاری ناموفق بود: ' + e.message); }
+  if (sp && /^join-/i.test(sp)) return openTreasury(sp.slice(5), true);
+  if (sp && /^raffle-/i.test(sp)) { go('raffle'); return; }
+  S.view = 'home'; S.hist = []; Eitaa.setBack(false);
+  renderHome();
+}
+document.addEventListener('DOMContentLoaded', boot);
+if (document.readyState !== 'loading') setTimeout(boot, 0);
+</script>
+</html>
