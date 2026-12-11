@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e9f6e">
-<title>دخلِ ما — حساب‌کتابِ گروه‌ها</title>
+<title>پرسه — حساب‌کتابِ گروه‌ها</title>
 <!-- کیت توسعه ایتا — طبق مستندات باید در head و قبل از بقیه اسکریپت‌ها لود شود -->
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
@@ -223,7 +223,7 @@ body:not(.in-eitaa) .sheet-submit{display:flex}
 </style>
 </head>
 <body>
-<noscript>برای استفاده از دخلِ ما باید جاوااسکریپت فعال باشد.</noscript>
+<noscript>برای استفاده از پرسه باید جاوااسکریپت فعال باشد.</noscript>
 <div id="app"><div id="view"></div></div>
 <div class="sheet-wrap" id="sheet" hidden>
   <div class="sheet-backdrop" id="sheet-backdrop"></div>
@@ -234,12 +234,12 @@ body:not(.in-eitaa) .sheet-submit{display:flex}
 'use strict';
 /* ================= تنظیمات — فقط این سه مقدار را بعد از استقرار عوض کن ================= */
 const CONFIG = {
-  APP_NAME: 'دخلِ ما',
+  APP_NAME: 'پرسه',
   TAGLINE: 'حساب‌کتابِ گروه، شفاف و ساده',
   // آدرس Cloudflare Worker — بعد از راه‌اندازی Worker این را با آدرس خودت جایگزین کن:
-  API_BASE: 'https://dakhlema.YOUR-SUBDOMAIN.workers.dev',
+  API_BASE: 'https://parseh.YOUR-SUBDOMAIN.workers.dev',
   // آدرس برنامک در ایتا (بعد از ثبت در ربات myminiapp): eitaa.com/{نام‌کاربری_برنامه}/{نام‌کوتاه‌برنامک}
-  MINIAPP_URL: 'https://eitaa.com/dakhlema_app/dakhle',
+  MINIAPP_URL: 'https://eitaa.com/parseh_app/parseh',
 };
 
 /* ================= ابزارها ================= */
@@ -339,46 +339,14 @@ async function api(path, opts = {}){
 
 /* ================= حالت دمو (وقتی خارج از ایتا باز شود) ================= */
 const Demo = {
-  KEY: 'pakhesab_demo_v2',
+  KEY: 'parseh_demo_v3',
   db: null,
   async load(){
     if (this.db) return;
     try { this.db = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch(e){}
-    if (!this.db) { this.db = { treasuries:{}, raffles:{}, me:{ id:'100', name:'کاربر نمونه' } }; await this.seed(); this.save(); }
+    if (!this.db) { this.db = { treasuries:{}, raffles:{}, me:{ id:'100', name:'' } }; this.save(); }
   },
   save(){ try { localStorage.setItem(this.KEY, JSON.stringify(this.db)); } catch(e){} },
-  async seed(){
-    const uids = ['100','101','102','103','104','105'];
-    const names = { '100':'کاربر نمونه','101':'سارا محمدی','102':'محمد رضایی','103':'رضا کریمی','104':'نگار احمدی','105':'امیر شریفی' };
-    const seed = '9f2ce1a44b7d5e0a8c3b6d1e2f4a5b6c';
-    const order = await seededShuffle([...uids].sort(), seed);
-    const members = uids.map(u => ({ uid:u, name:names[u] }));
-    const now = Date.now(), day = 86400000;
-    const ledger = [];
-    for (const r of [1, 2]) {
-      const skip = r === 1 ? '105' : '104';
-      for (const u of uids) if (u !== skip) ledger.push({ id:'p'+r+u, uid:u, amount:500000, kind:'pay', round:r, note:'', ts:now - (3 - r) * day, byUid:'100' });
-    }
-    const w1 = order[0];
-    ledger.push({ id:'po1', uid:w1, amount:2500000, kind:'payout', round:1, note:'پرداخت دور ۱ به نوبت‌دار', ts:now - day, byUid:'100' });
-    this.db.treasuries.D1 = {
-      id:'D1', name:'صندوق عیدی فامیلی', desc:'هر ماه ۵۰۰ تومان؛ آخر سال همه عیدی می‌گیریم!', type:'fund',
-      amount:500000, rounds:6, currency:'IRT', members, creatorUid:'100', ledger,
-      roundsOrder: order.map((u, i) => ({ n:i + 1, uid:u })),
-      raffles:[{ ts:now - 20 * day, seed, algo:RAFFLE_ALGO, input:[...uids].sort().map(u => ({ uid:u, name:names[u] })), result:order.map(u => ({ uid:u, name:names[u] })), title:'ترتیب نوبت‌های صندوق' }],
-      expenses:[], createdAt:now - 20 * day, remindOn:true
-    };
-    this.db.treasuries.D2 = {
-      id:'D2', name:'سفر شمال — خرج دورهمی', desc:'هزینه‌های سفر یلدا', type:'expense',
-      amount:0, rounds:0, currency:'IRT', members, creatorUid:'100', ledger:[], roundsOrder:[], raffles:[],
-      expenses:[
-        { id:'e1', payerUid:'101', amount:1200000, note:'اجاره ویلا', ts:now - 4 * day },
-        { id:'e2', payerUid:'103', amount:450000, note:'بنزین رفت‌وبرگشت', ts:now - 3 * day },
-        { id:'e3', payerUid:'105', amount:384000, note:'شام شب یلدا', ts:now - 2 * day },
-      ],
-      createdAt:now - 5 * day
-    };
-  },
   async auth(){ await this.load(); return { user:{ ...this.db.me }, token:'demo' }; },
   async list(){
     await this.load();
@@ -439,7 +407,10 @@ const Demo = {
     const r = { id, title:p.title, options:p.options, seed, algo:RAFFLE_ALGO, input:[...p.options].sort(), result, ts:Date.now() };
     this.db.raffles[id] = r; this.save(); return { ...r, id };
   },
-  async getRaffle(id){ await this.load(); const r = this.db.raffles[id]; if (!r) throw new Error('قرعه پیدا نشد'); return r; }
+  async getRaffle(id){ await this.load(); const r = this.db.raffles[id]; if (!r) throw new Error('قرعه پیدا نشد'); return r; },
+  async destroy(tid){
+    await this.load(); delete this.db.treasuries[tid]; this.save(); return { ok:true };
+  }
 };
 
 /* ================= لایه‌ی داده (سرور یا دمو) ================= */
@@ -459,7 +430,8 @@ const Store = {
   async expense(tid, p){ return S.demo ? Demo.expense(tid, p) : api('/api/treasuries/' + encodeURIComponent(tid) + '/expenses', { method:'POST', body:p }); },
   async raffleOrder(tid){ return S.demo ? Demo.raffleOrder(tid) : api('/api/treasuries/' + encodeURIComponent(tid) + '/raffle', { method:'POST', body:{} }); },
   async quickRaffle(p){ return S.demo ? Demo.quickRaffle(p) : api('/api/raffles', { method:'POST', body:p }); },
-  async getRaffle(id){ return S.demo ? Demo.getRaffle(id) : api('/api/raffles/' + encodeURIComponent(id)); }
+  async getRaffle(id){ return S.demo ? Demo.getRaffle(id) : api('/api/raffles/' + encodeURIComponent(id)); },
+  async destroy(id){ return S.demo ? Demo.destroy(id) : api('/api/treasuries/' + encodeURIComponent(id), { method:'DELETE' }); }
 };
 
 /* ================= ناوبری ================= */
@@ -577,6 +549,36 @@ function renderSetup(){
   </div>`);
 }
 
+/* ================= ثبت‌نام (اولین ورود در حالت آزمایشی) ================= */
+function renderRegister(next){
+  S.view = 'register'; S.hist = []; Eitaa.setBack(false); Eitaa.hideMain();
+  render(`
+    <div class="pad" style="min-height:100dvh; display:flex; flex-direction:column; justify-content:center; max-width:420px; margin:0 auto; width:100%">
+      <div style="text-align:center; margin-bottom:18px">
+        <div class="logo" style="width:78px; height:78px; border-radius:24px; font-size:38px; margin:0 auto 14px; box-shadow:var(--shadow)">${esc(CONFIG.APP_NAME[0])}</div>
+        <div style="font-size:21px; font-weight:800">به ${esc(CONFIG.APP_NAME)} خوش اومدی</div>
+        <div class="muted" style="margin-top:4px">صندوق گردشی، خرج دورهمی و قرعه‌کش گروهی</div>
+      </div>
+      <div class="card">
+        <div class="field"><label>اسمت چیه؟</label><input id="f-reg-name" placeholder="مثلاً: سارا" maxlength="30"></div>
+        <button class="btn primary" id="btn-reg">شروع کنیم</button>
+        <div class="hintline" style="text-align:center; margin-top:10px">داخل ایتا اسمت خودکار از حساب ایتایت می‌آید؛ این صفحه فقط برای حالت آزمایشی است.</div>
+      </div>
+      <div class="footer">${esc(CONFIG.APP_NAME)} نسخه ۱٫۰ — حساب‌کتابِ شفافِ گروه‌ها</div>
+    </div>`);
+  const save = () => {
+    const name = ($('#f-reg-name').value || '').trim();
+    if (name.length < 2) { toast('اسم را بنویس (حداقل ۲ حرف)', false); return; }
+    if (S.demo && Demo.db) { Demo.db.me.name = name; Demo.save(); }
+    S.user = { ...(S.user || { id:'100' }), name };
+    toast('خوش اومدی ' + name + ' ✓');
+    (next || afterAuth)();
+  };
+  $('#btn-reg').onclick = save;
+  $('#f-reg-name').addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  setTimeout(() => { try { $('#f-reg-name').focus(); } catch(e){} }, 120);
+}
+
 /* ================= خانه ================= */
 function renderHome(){
   S.view = 'home'; S.hist = []; Eitaa.setBack(false); Eitaa.hideMain();
@@ -595,7 +597,6 @@ function renderHome(){
       <div class="logo">${esc(CONFIG.APP_NAME[0])}</div>
       <h1>${esc(CONFIG.APP_NAME)}</h1>
       ${S.demo ? '<span class="chip warn">حالت آزمایشی</span>' : '<span class="chip acc">متصل به ایتا</span>'}
-    ${S.demo ? '<span class="chip warn" style="position:absolute; top:calc(12px + env(safe-area-inset-top)); left:16px">حالت آزمایشی</span>' : '<span class="chip acc">متصل به ایتا</span>'}
     </div>
     <div class="pad">
       <div class="hero">
@@ -884,7 +885,14 @@ function tabMembers(t){
       ${settlement.length ? settlement.map(x => `<div class="result-line"><span style="flex:1">${esc(x.from)} ← ${esc(x.to)}</span><span class="amt neu">${money(x.amount)}</span></div>`).join('') : '<div class="verified ok">✓ حساب همه با همه صاف است</div>'}
     </div>`;
   }
-  return '<div class="list">' + rows + '</div>' + extra;
+  const adminTools = isCreator(t)
+    ? `<div class="card" style="margin-top:14px">
+        <b>ابزار مدیر</b>
+        <p class="muted small" style="margin:4px 0 10px">تو مدیر این خزانه هستی: پرداخت‌ها و قرعه با توست و می‌توانی خزانه را کلاً حذف کنی.</p>
+        <button class="btn danger" id="btn-del-t">حذف خزانه</button>
+      </div>`
+    : `<div class="muted small" style="margin-top:10px; text-align:center">مدیر این خزانه: ${esc(memberName(t, t.creatorUid))}</div>`;
+  return '<div class="list">' + rows + '</div>' + extra + adminTools;
 }
 
 /* --- تب خرج‌ها --- */
@@ -917,6 +925,19 @@ function bindTab(t){
   };
   const addexp = $('#btn-addexp');
   if (addexp) addexp.onclick = () => { Eitaa.haptic(); expenseSheet(t); };
+  const del = $('#btn-del-t');
+  if (del) del.onclick = async () => {
+    if (del.dataset.armed !== '1'){
+      del.dataset.armed = '1'; del.textContent = 'مطمئنی؟ برای حذف نهایی دوباره بزن';
+      setTimeout(() => { if (del.isConnected){ del.dataset.armed = ''; del.textContent = 'حذف خزانه'; } }, 4000);
+      return;
+    }
+    del.disabled = true;
+    try {
+      await Store.destroy(t.id); S.cur = null; await Store.list();
+      toast('خزانه حذف شد'); Eitaa.haptic('medium'); backHome();
+    } catch(e){ toast(e.message, false); del.disabled = false; }
+  };
   document.querySelectorAll('[data-payout]').forEach(b => b.onclick = () => payoutSheet(t, num(b.dataset.payout)));
 }
 
@@ -983,7 +1004,6 @@ async function boot(){
   if (S.booted) return; S.booted = true;
   Eitaa.init();
   renderSplash('در حال ورود…');
-  const sp = Eitaa.startParam();
   try {
     if (Eitaa.inEitaa()){
       if (CONFIG.API_BASE.includes('YOUR-SUBDOMAIN')) return renderSetup();
@@ -993,8 +1013,13 @@ async function boot(){
       await Store.auth('');
     }
   } catch(e){ return renderError('ورود ناموفق بود: ' + e.message); }
+  if (!(S.user && S.user.name)) return renderRegister(afterAuth);
+  await afterAuth();
+}
+async function afterAuth(){
   renderSplash('در حال بارگذاری خزانه‌ها…');
   try { await Store.list(); } catch(e){ return renderError('بارگذاری ناموفق بود: ' + e.message); }
+  const sp = Eitaa.startParam();
   if (sp && /^join-/i.test(sp)) return openTreasury(sp.slice(5), true);
   if (sp && /^raffle-/i.test(sp)) { go('raffle'); return; }
   S.view = 'home'; S.hist = []; Eitaa.setBack(false);
